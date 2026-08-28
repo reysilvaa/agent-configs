@@ -4,6 +4,7 @@
 ## ⚠️ MANDATORY TOOL USAGE — NO EXCEPTIONS
 
 **ALWAYS use lean-ctx tools. NEVER use native equivalents.**
+- **MANDATORY CONTEXT INITIALIZATION**: ALWAYS execute `ctx_overview` and query `ctx_knowledge(action="recall", query="...")` or `ctx_knowledge(action="status")` as the very first action on any task to anchor decisions strictly within the current working directory.
 
 | Native Tool (FORBIDDEN) | Use Instead |
 |-------------------------|-------------|

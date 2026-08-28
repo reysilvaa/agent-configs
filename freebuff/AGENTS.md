@@ -54,6 +54,10 @@ Panduan utama repository Rosanti Bike — rental motor dengan 3 komponen: backen
 
 ## Aturan Universal (Antigravity, Freebuff, OpenCode)
 
+- **Inisialisasi Konteks & Knowledge (MANDATORY)**:
+  - Wajib eksekusi `ctx_overview` dan kueri `ctx_knowledge(action="recall", query="...")` atau `ctx_knowledge(action="status")` sebagai langkah PERTAMA di setiap sesi/task berdasarkan direktori proyek aktif.
+  - Dilarang membaca file satu per satu atau mengambil keputusan sebelum konteks graph & knowledge memory diinisialisasi.
+
 - **Watermark & Anti-AI Provenance**:
   - Dilarang menyisipkan invisible Unicode steganography (`U+200B-U+200F`, `U+FEFF`, `U+00AD`, `U+2060-U+2064`, dsb).
   - Wajib normalisasi spasi homoglyph ke ASCII standard `U+0020`.
