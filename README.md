@@ -33,7 +33,8 @@ agent-configs/
 ├── freebuff/                    # Freebuff desktop
 │   ├── mcp.json                 # Freebuff MCP registry (github, lean-ctx, stitch, etc.)
 │   └── AGENTS.md                # Universal monorepo guidelines
-├── install.ps1                  # 1-click Windows installer (with automated backups)
+├── install.bat                  # 1-click Windows batch launcher (double-click)
+├── install.ps1                  # 1-click Windows PowerShell installer (with automated backups)
 ├── install.sh                   # 1-click Linux/macOS installer
 └── README.md
 ```
@@ -42,14 +43,19 @@ agent-configs/
 
 ## Quickstart (Siap Pakai)
 
-### Windows (PowerShell)
+### Windows (CMD / PowerShell / Double-Click)
 
-```powershell
+```cmd
 # 1. Clone repository
 git clone https://github.com/reysilvaa/agent-configs.git
 cd agent-configs
 
-# 2. Run automated installer
+# 2. Run installer (atau klik ganda install.bat)
+install.bat
+```
+
+Atau via PowerShell:
+```powershell
 .\install.ps1
 ```
 
