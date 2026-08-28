@@ -165,7 +165,30 @@ find_bin() {
     for r in "$p_data"/nvm/*; do [[ -d "$r" ]] && roots+=("$r"); done
   fi
 
-  for r in /*/*/bin/nodejs/* /*/bin/nodejs/* /bin/nodejs/*; do
+  # Follow active Node.js runtime location directly (wherever Laragon or Node is installed)
+  if command -v node >/dev/null 2>&1; then
+    local node_p node_d
+    node_p="$(to_posix_path "$(command -v node 2>/dev/null)")"
+    if [[ -n "$node_p" ]]; then
+      node_d="$(dirname "$node_p")"
+      roots+=("$node_d" "$node_d/node_modules")
+    fi
+  fi
+
+  if command -v where.exe >/dev/null 2>&1; then
+    local w_p
+    for w_p in $(where.exe lean-ctx node 2>/dev/null); do
+      local w_posix w_d
+      w_posix="$(to_posix_path "$w_p")"
+      if [[ -n "$w_posix" ]]; then
+        w_d="$(dirname "$w_posix")"
+        roots+=("$w_d" "$w_d/node_modules")
+      fi
+    done
+  fi
+
+  # Dynamic drive scan for nodejs manager roots at any nesting level
+  for r in /*/*/*/*/bin/nodejs/* /*/*/*/bin/nodejs/* /*/*/bin/nodejs/* /*/bin/nodejs/* /bin/nodejs/*; do
     [[ -d "$r" ]] && roots+=("$r")
   done
 
