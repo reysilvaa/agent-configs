@@ -471,12 +471,20 @@ run_doctor() {
 
   echo "=================================================="
   if [[ $issues -eq 0 ]]; then
-    echo " Result: All critical checks PASSED."
-    return 0
+    echo " Result: Wrapper & runtime checks PASSED."
   else
-    echo " Result: $issues issue(s) detected. Please review warnings above."
-    return 1
+    echo " Result: $issues issue(s) detected in wrapper/runtime."
   fi
+
+  if [[ -n "$b" ]]; then
+    echo -e "\n--- Native Rust Engine Diagnostics (lean-ctx doctor) ---"
+    if [[ "$b" == *.js ]]; then
+      node "$b" doctor 2>/dev/null || true
+    else
+      "$b" doctor 2>/dev/null || true
+    fi
+  fi
+  return $issues
 }
 
 # ---------------------------------------------------------------------------
