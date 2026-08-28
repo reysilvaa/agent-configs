@@ -33,6 +33,12 @@ agent-configs/
 ├── freebuff/                    # Freebuff desktop
 │   ├── mcp.json                 # Freebuff MCP registry (github, lean-ctx, stitch, etc.)
 │   └── AGENTS.md                # Universal monorepo guidelines
+├── tools/
+│   └── lean-ctx-mcp/            # Universal version-agnostic Lean-CTX MCP wrapper
+│       ├── lean-ctx-mcp.sh      # Bash launcher (active project root resolver)
+│       ├── lean-ctx-mcp.cmd     # Windows cmd launcher
+│       ├── install.sh           # 1-click Freebuff MCP wiring & validation
+│       └── README.md            # Comprehensive docs & verification
 ├── install.bat                  # 1-click Windows batch launcher (double-click)
 ├── install.ps1                  # 1-click Windows PowerShell installer (with automated backups)
 ├── install.sh                   # 1-click Linux/macOS installer
@@ -83,3 +89,20 @@ Setelah instalasi selesai, sesuaikan token Anda di file konfigurasi lokal:
    - Atur provider API keys (OpenAI / OpenRouter / Anthropic / Gemini).
 3. **Freebuff**: `~/.freebuff/mcp.json`
    - Sesuaikan GitHub token dan Google Stitch key.
+
+---
+
+## Lean-CTX MCP Universal Wrapper (`tools/lean-ctx-mcp/`)
+
+Wrapper version-agnostic agar server MCP lean-ctx selalu di-spawn dengan root proyek aktif (bukan direktori `$HOME`). Mencegah tool `ctx_*` terjebak di home directory pada klien seperti Freebuff, Cursor, dan Claude Code.
+
+```bash
+# Jalankan installer wrapper untuk Freebuff
+bash tools/lean-ctx-mcp/install.sh
+```
+
+Fitur wrapper:
+- **Zero hardcoded paths**: 100% deteksi runtime via PATH lookup dan multi-runtime node version scan.
+- **Tahan upgrade**: Otomatis mendeteksi node/lean-ctx versi terbaru (`sort -V -r`).
+- **Mode debug**: `--print-bin` (verifikasi binary) dan `--print-root` (verifikasi root aktif).
+
