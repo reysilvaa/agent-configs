@@ -52,9 +52,20 @@ secara dinamis tanpa hardcode versi atau path mesin:
 
 ## Mode Eksekusi (Modes)
 
-- **Default**: Resolusi root proyek aktif dan jalankan binary lean-ctx stdio MCP server.
+- **Default**: Resolusi root proyek aktif, auto-prune memori, dan jalankan binary lean-ctx stdio MCP server dengan **Watchdog Crash Recovery** (restart otomatis jika crash/OOM).
+- **`--doctor`**: Diagnosis kesehatan mandiri: Node.js version (>=18), binary resolution, RTK execution guard, workspace `.lean-ctx/` write permission, config `allow_auto_reroot`, dan Freebuff approval registry.
+- **`--clean-memory`**: Pembersihan manual cache compiler basi (misal `go-pkg-mod-*` pada non-Go) dan deduplikasi fact fragment di `.lean-ctx/shared-context/`.
 - **`--print-bin`**: Menampilkan path absolut binary lean-ctx yang terdeteksi, lalu exit 0.
 - **`--print-root`**: Menampilkan root proyek yang di-resolve, lalu exit 0.
+
+## Fitur Unggulan (Beyond Vanilla Lean-CTX)
+
+1. **Self-Healing Doctor (`--doctor`)**: Pengecekan 1-klik seluruh prasyarat server.
+2. **Crash Watchdog**: Melindungi dari OOM / sudden crash; otomatis merestart server stdio (maks. 3 kali) tanpa membuat IDE atau agent macet. Nonaktifkan dengan `LEAN_CTX_NO_WATCHDOG=1`.
+3. **Monorepo Sub-Package Scoping**:
+   - Tentukan sub-proyek aktif via `LEAN_CTX_ACTIVE_PACKAGE=backend` atau `LEAN_CTX_SCOPE_SUBPROJECT=1`.
+   - Mencegah polusi konteks dan mempercepat pembuatan graph.
+4. **Auto-Pruning Memory**: Membersihkan residu cache lama dan mendeduplikasi fact files otomatis saat server menyala.
 
 ## Peran Registri Konfigurasi Klien
 
