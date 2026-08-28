@@ -16,35 +16,58 @@
 set -eu
 
 SRC_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-DEST_DIR="$HOME/.local/bin"
+DEST_DIR="${LEAN_CTX_INSTALL_DIR:-$HOME/.local/bin}"
 MCP="$HOME/.agents/mcp.json"
 
+case "$(uname -s)" in
+  CYGWIN*|MINGW*|MSYS*) PLATFORM="windows" ;;
+  Darwin*)              PLATFORM="macos" ;;
+  Linux*)               PLATFORM="linux" ;;
+  *)                    PLATFORM="unknown" ;;
+esac
+
+echo "==> detected platform: $PLATFORM"
 echo "==> deploying wrapper to $DEST_DIR"
 mkdir -p "$DEST_DIR"
 cp "$SRC_DIR/lean-ctx-mcp.sh" "$DEST_DIR/lean-ctx-mcp.sh"
-cp "$SRC_DIR/lean-ctx-mcp.cmd" "$DEST_DIR/lean-ctx-mcp.cmd"
 chmod +x "$DEST_DIR/lean-ctx-mcp.sh"
-echo "    installed lean-ctx-mcp.sh / lean-ctx-mcp.cmd"
+
+if [[ "$PLATFORM" == "windows" ]]; then
+  cp "$SRC_DIR/lean-ctx-mcp.cmd" "$DEST_DIR/lean-ctx-mcp.cmd"
+  echo "    installed lean-ctx-mcp.sh and lean-ctx-mcp.cmd"
+else
+  echo "    installed lean-ctx-mcp.sh (POSIX executable)"
+fi
 
 if [[ -f "$MCP" ]]; then
   BAK="$MCP.bak-$(date +%Y%m%d-%H%M%S)"
   cp "$MCP" "$BAK"
   echo "==> backing up $MCP -> $BAK"
-  python - "$MCP" "$(cygpath -w "$DEST_DIR" 2>/dev/null || printf '%s' "$DEST_DIR")" <<'PYEOF'
+  python - "$MCP" "$(cygpath -w "$DEST_DIR" 2>/dev/null || printf '%s' "$DEST_DIR")" "$PLATFORM" <<'PYEOF'
 import json, os, sys
-p, dest = sys.argv[1], sys.argv[2]
+p, dest, plat = sys.argv[1], sys.argv[2], sys.argv[3]
 d = json.load(open(p, encoding='utf-8'))
 servers = d.setdefault('mcpServers', {})
 if 'lean-ctx' not in servers:
     print("warning: no 'lean-ctx' entry in %s — nothing to patch" % p)
     sys.exit(0)
-wrapper = os.path.join(dest, 'lean-ctx-mcp.cmd')
-servers['lean-ctx'] = {
-    'command': 'cmd.exe',
-    'args': ['/d', '/s', '/c', wrapper],
-}
+
+if plat == 'windows':
+    wrapper = os.path.join(dest, 'lean-ctx-mcp.cmd')
+    servers['lean-ctx'] = {
+        'command': 'cmd.exe',
+        'args': ['/d', '/s', '/c', wrapper],
+    }
+    print("==> [Windows] patched lean-ctx entry in %s -> cmd.exe /d /s /c %s" % (p, wrapper))
+else:
+    wrapper = os.path.join(dest, 'lean-ctx-mcp.sh')
+    servers['lean-ctx'] = {
+        'command': 'bash',
+        'args': [wrapper],
+    }
+    print("==> [Linux/macOS] patched lean-ctx entry in %s -> bash %s" % (p, wrapper))
+
 json.dump(d, open(p, 'w', encoding='utf-8'), indent=2)
-print("==> patched lean-ctx entry in %s -> cmd.exe /d /s /c %s" % (p, wrapper))
 PYEOF
 else
   echo "==> skipping: $MCP not found (no ~/.agents/mcp.json)"

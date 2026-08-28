@@ -1,40 +1,86 @@
 #!/usr/bin/env bash
-set -e
+set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TIMESTAMP=$(date +%Y%m%d-%H%M%S)
 
+# Platform Detection (Windows / Git Bash / macOS / Linux)
+case "$(uname -s)" in
+  CYGWIN*|MINGW*|MSYS*) OS="windows" ;;
+  Darwin*)              OS="macos" ;;
+  Linux*)               OS="linux" ;;
+  *)                    OS="unknown" ;;
+esac
+
 echo "=================================================="
 echo "   Unified AI Agent Configuration Installer       "
+echo "   Platform: $OS                                  "
 echo "=================================================="
 
-# Antigravity
-GEMINI_HOME="$HOME/.gemini"
+# 1. Antigravity / Gemini IDE
+echo -e "\n[>] Setting up Antigravity / Gemini IDE..."
+GEMINI_HOME="${GEMINI_HOME:-$HOME/.gemini}"
 CONFIG_HOME="$GEMINI_HOME/config"
 mkdir -p "$CONFIG_HOME"
-cp "$SCRIPT_DIR/antigravity/GEMINI.md" "$GEMINI_HOME/GEMINI.md"
-cp "$SCRIPT_DIR/antigravity/AGENTS.md" "$CONFIG_HOME/AGENTS.md"
+
+if [ -d "$CONFIG_HOME" ] && [ "$(ls -A "$CONFIG_HOME" 2>/dev/null)" ]; then
+  BACKUP_DIR="$GEMINI_HOME/backup-$TIMESTAMP"
+  mkdir -p "$BACKUP_DIR"
+  cp -r "$CONFIG_HOME"/* "$BACKUP_DIR/" 2>/dev/null || true
+  echo "    Backed up existing config to $BACKUP_DIR"
+fi
+
+[ -f "$SCRIPT_DIR/antigravity/GEMINI.md" ] && cp "$SCRIPT_DIR/antigravity/GEMINI.md" "$GEMINI_HOME/GEMINI.md"
+[ -f "$SCRIPT_DIR/antigravity/AGENTS.md" ] && cp "$SCRIPT_DIR/antigravity/AGENTS.md" "$CONFIG_HOME/AGENTS.md"
+
 for d in rules plugins skills workflows global_workflows; do
   if [ -d "$SCRIPT_DIR/antigravity/config/$d" ]; then
     mkdir -p "$CONFIG_HOME/$d"
-    cp -r "$SCRIPT_DIR/antigravity/config/$d/"* "$CONFIG_HOME/$d/"
+    cp -r "$SCRIPT_DIR/antigravity/config/$d/"* "$CONFIG_HOME/$d/" 2>/dev/null || true
+    echo "    [✓] Antigravity config/$d installed"
   fi
 done
-[ ! -f "$CONFIG_HOME/mcp_config.json" ] && cp "$SCRIPT_DIR/antigravity/config/mcp_config.json" "$CONFIG_HOME/mcp_config.json"
 
-# OpenCode
-OC_HOME="$HOME/.config/opencode"
+if [ ! -f "$CONFIG_HOME/mcp_config.json" ] && [ -f "$SCRIPT_DIR/antigravity/config/mcp_config.json" ]; then
+  cp "$SCRIPT_DIR/antigravity/config/mcp_config.json" "$CONFIG_HOME/mcp_config.json"
+  echo "    [✓] Antigravity mcp_config.json installed"
+fi
+
+# 2. OpenCode
+echo -e "\n[>] Setting up OpenCode..."
+OC_HOME="${XDG_CONFIG_HOME:-$HOME/.config}/opencode"
 mkdir -p "$OC_HOME/plugins"
-for f in AGENTS.md prompt.md tui.json opencode.json; do
-  [ -f "$SCRIPT_DIR/opencode/$f" ] && cp "$SCRIPT_DIR/opencode/$f" "$OC_HOME/$f"
-done
-cp -r "$SCRIPT_DIR/opencode/plugins/"* "$OC_HOME/plugins/"
 
-# Freebuff
+for f in AGENTS.md prompt.md tui.json opencode.json; do
+  if [ -f "$SCRIPT_DIR/opencode/$f" ]; then
+    cp "$SCRIPT_DIR/opencode/$f" "$OC_HOME/$f"
+    echo "    [✓] OpenCode $f installed"
+  fi
+done
+
+if [ -d "$SCRIPT_DIR/opencode/plugins" ]; then
+  cp -r "$SCRIPT_DIR/opencode/plugins/"* "$OC_HOME/plugins/" 2>/dev/null || true
+  echo "    [✓] OpenCode plugins installed"
+fi
+
+# 3. Freebuff
+echo -e "\n[>] Setting up Freebuff..."
 FB_HOME="$HOME/.freebuff"
 mkdir -p "$FB_HOME"
-[ ! -f "$FB_HOME/mcp.json" ] && cp "$SCRIPT_DIR/freebuff/mcp.json" "$FB_HOME/mcp.json"
 
-echo "=================================================="
+if [ ! -f "$FB_HOME/mcp.json" ] && [ -f "$SCRIPT_DIR/freebuff/mcp.json" ]; then
+  cp "$SCRIPT_DIR/freebuff/mcp.json" "$FB_HOME/mcp.json"
+  echo "    [✓] Freebuff mcp.json installed"
+fi
+
+# 4. Universal Lean-CTX MCP Wrapper
+if [ -f "$SCRIPT_DIR/tools/lean-ctx-mcp/install.sh" ]; then
+  echo -e "\n[>] Deploying Universal Lean-CTX MCP Wrapper ($OS)..."
+  chmod +x "$SCRIPT_DIR/tools/lean-ctx-mcp/lean-ctx-mcp.sh"
+  chmod +x "$SCRIPT_DIR/tools/lean-ctx-mcp/install.sh"
+  bash "$SCRIPT_DIR/tools/lean-ctx-mcp/install.sh"
+fi
+
+echo -e "\n=================================================="
 echo " [✓] All configurations installed successfully!   "
 echo "=================================================="
