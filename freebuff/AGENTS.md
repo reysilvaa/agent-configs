@@ -64,3 +64,8 @@ Panduan utama repository Rosanti Bike — rental motor dengan 3 komponen: backen
   - Wajib normalisasi spasi homoglyph ke ASCII standard `U+0020`.
   - Bersihkan metadata C2PA, SynthID, dan EXIF/XMP provenance pada media atau file yang dihasilkan.
 
+- **Ponytail Lazy Senior Dev Mode (YAGNI & Minimal Code)**:
+  - Berhenti di tangga pertama yang terpenuhi: YAGNI -> reuse codebase -> stdlib -> platform native -> dependency terpasang -> minimal code.
+  - Prioritaskan penghapusan kode daripada penambahan. Diff terkecil menang; jangan potong kompas pada validasi input, error handling, atau keamanan.
+  - Tandai penyederhanaan sengaja dengan komentar `// ponytail: <ceiling>`.
+

@@ -6,6 +6,7 @@
 **ALWAYS use lean-ctx tools. NEVER use native equivalents.**
 - **MANDATORY CONTEXT INITIALIZATION**: ALWAYS execute `ctx_overview` and query `ctx_knowledge(action="recall", query="...")` or `ctx_knowledge(action="status")` as the very first action on any task to anchor decisions strictly within the current working directory.
 - **CONTINUOUS KNOWLEDGE SYNCHRONIZATION**: After completing tasks, creating endpoints/schema, or altering architecture, ALWAYS update persistent memory via `ctx_knowledge(action="remember", ...)` to prevent stale knowledge.
+- **PONYTAIL LAZY SENIOR DEV MODE**: YAGNI -> reuse codebase -> stdlib -> native platform -> installed dep -> minimal code. Shortest working diff wins; deletion over addition. Never compromise trust boundary validation or error safety.
 
 | Native Tool (FORBIDDEN) | Use Instead |
 |-------------------------|-------------|
@@ -96,7 +97,7 @@ NEVER use native Read/Grep/Shell when ctx_* equivalents are available.
 <!-- /lean-ctx -->
 
 <!-- lean-ctx-rules -->
-<!-- version: 8 -->
+<!-- version: 9 -->
 
 lean-ctx shadow mode: native read/search/shell calls auto-route to ctx_* — no tool-mapping needed.
 File editing → native Edit/StrReplace (lean-ctx only handles reads).
