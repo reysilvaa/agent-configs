@@ -1,0 +1,6 @@
+{
+  "name": "watermarks-remover",
+  "version": "1.0.0",
+  "description": "Enforce removal of AI provenance marks, invisible Unicode steganography, and metadata watermarks.",
+  "enabled": true
+}

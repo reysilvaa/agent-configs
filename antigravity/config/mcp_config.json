@@ -1,0 +1,53 @@
+{
+  "mcpServers": {
+    "StitchMCP": {
+      "args": [
+        "-y",
+        "mcp-remote",
+        "https://stitch.googleapis.com/mcp",
+        "--header",
+        "X-Goog-Api-Key: AQ.Ab8RN6JKhU9C4n6pNhJ2YsZY6SyioEYVg56BrqH2J_ePCPiUuA"
+      ],
+      "command": "npx",
+      "env": {}
+    },
+    "github": {
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-github"
+      ],
+      "command": "npx",
+      "env": {
+        "GITHUB_PERSONAL_ACCESS_TOKEN": "YOUR_GITHUB_PERSONAL_ACCESS_TOKEN"
+      }
+    },
+    "laravel-boost": {
+      "args": [
+        "artisan",
+        "boost:mcp"
+      ],
+      "command": "D:\\Koding\\laragon\\bin\\php\\php-8.5.1-Win32-vs17-x64\\php.exe",
+      "cwd": "D:\\Koding\\Projek\\Skripsi\\oopedia",
+      "disabled": true
+    },
+    "lean-ctx": {
+      "command": "D:/Koding/laragon/bin/nodejs/node-v26.7.0/node_modules/lean-ctx-bin/bin/lean-ctx.exe"
+    },
+    "lighthouse": {
+      "args": [
+        "lighthouse-mcp"
+      ],
+      "autoApprove": [],
+      "command": "npx",
+      "disabled": false
+    },
+    "svelte": {
+      "args": [
+        "-y",
+        "@sveltejs/mcp"
+      ],
+      "command": "npx",
+      "disabled": false
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "ponytail",
+  "version": "1.0.0",
+  "description": "Ponytail plugin: minimal code enforcement, stdlib before dependencies.",
+  "enabled": true
+}

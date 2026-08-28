@@ -1,0 +1,62 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "heygen": {
+      "enabled": true,
+      "type": "remote",
+      "url": "https://mcp.heygen.com/mcp/v1/"
+    },
+    "lean-ctx": {
+      "command": [
+        "D:/Koding/laragon/bin/nodejs/node-v24.14.1/node_modules/lean-ctx-bin/bin/lean-ctx.exe"
+      ],
+      "enabled": true,
+      "environment": {},
+      "type": "local"
+    }
+  },
+  "permission": {
+    "bash": "deny",
+    "edit": "allow",
+    "glob": "deny",
+    "grep": "deny",
+    "lsp": "deny",
+    "read": "deny",
+    "task": "allow"
+  },
+  "plugin": [
+    "@dietrichgebert/ponytail",
+    "oh-my-open-pentest@latest",
+    "oh-my-openagent"
+  ],
+  "provider": {
+    "b-ai": {
+      "name": "B.ai",
+      "npm": "@ai-sdk/openai-compatible",
+      "options": {
+        "baseURL": "https://api.b.ai/v1",
+        "apiKey": "sk-w8rsygmt4i1yub85yw4i7vhnszlkwahd"
+      },
+      "models": {
+        "deepseek-v4-flash": {
+          "name": "DeepSeek V4 Flash"
+        },
+        "deepseek-v4-flash-vision-exp": {
+          "name": "DeepSeek V4 Flash Vision Exp"
+        },
+        "glm-5.3-flash": {
+          "name": "GLM 5.3 Flash"
+        },
+        "hy3": {
+          "name": "HY3"
+        },
+        "mimo-v2.5": {
+          "name": "MIMO V2.5"
+        },
+        "qwen3.8-flash": {
+          "name": "Qwen 3.8 Flash"
+        }
+      }
+    }
+  }
+}
