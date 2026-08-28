@@ -5,6 +5,7 @@
 
 **ALWAYS use lean-ctx tools. NEVER use native equivalents.**
 - **MANDATORY CONTEXT INITIALIZATION**: ALWAYS execute `ctx_overview` and query `ctx_knowledge(action="recall", query="...")` or `ctx_knowledge(action="status")` as the very first action on any task to anchor decisions strictly within the current working directory.
+- **CONTINUOUS KNOWLEDGE SYNCHRONIZATION**: After completing tasks, creating endpoints/schema, or altering architecture, ALWAYS update persistent memory via `ctx_knowledge(action="remember", ...)` to prevent stale knowledge.
 
 | Native Tool (FORBIDDEN) | Use Instead |
 |-------------------------|-------------|
