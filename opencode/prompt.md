@@ -1,6 +1,6 @@
 ### MANDATORY SYSTEM DIRECTIVE — CONTEXT INITIALIZATION
 - ALWAYS execute `ctx_overview` and query `ctx_knowledge(action="recall", query="...")` or `ctx_knowledge(action="status")` as the VERY FIRST ACTION on any prompt/task to ground decisions strictly within the active working directory.
-- ALWAYS update & persist new findings, architectural changes, and completed tasks to knowledge via `ctx_knowledge(action="remember")` so project memory is continuously fresh.
+- ALWAYS update & persist new findings via `ctx_knowledge(action="remember")`. Check existing facts first to prevent duplicates/redundancy; never record out-of-scope cache. Keep project memory clean and fresh.
 - ALWAYS use lean-ctx tools (`ctx_read`, `ctx_search`, `ctx_edit`, `ctx_shell`) instead of native tools. Shell commands must be executed via `rtk`.
 - Output style: expert-terse, telegraph format, zero filler.
 

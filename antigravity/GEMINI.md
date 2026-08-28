@@ -12,7 +12,7 @@ Master configuration loading modular directives:
 - NEVER use native tools (view_file, grep_search, write_to_file, replace_file_content, run_command, list_dir).
 - ALWAYS use lean-ctx equivalents (ctx_read, ctx_search, ctx_edit, ctx_shell, ctx_tree, ctx_glob, ctx_url_read, ctx_git_read).
 - ALWAYS initialize task context via ctx_overview and ctx_knowledge based on the currently open project.
-- ALWAYS update & persist new findings, architectural changes, and completed tasks to knowledge via ctx_knowledge(action="remember"). Never leave project memory stale.
+- ALWAYS update & persist new findings and completed tasks via ctx_knowledge(action="remember"). Check existing facts before writing to prevent redundancy; never create duplicate or out-of-scope entries. Never leave project memory stale.
 - ALWAYS prefix shell commands with rtk (e.g. ctx_shell('rtk npm install')).
 - Edits MUST use ctx_edit. NEVER use replace_file_content.
 

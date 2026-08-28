@@ -57,7 +57,7 @@ Panduan utama repository Rosanti Bike — rental motor dengan 3 komponen: backen
 - **Inisialisasi Konteks & Knowledge (MANDATORY)**:
   - Wajib eksekusi `ctx_overview` dan kueri `ctx_knowledge(action="recall", query="...")` atau `ctx_knowledge(action="status")` sebagai langkah PERTAMA di setiap sesi/task berdasarkan direktori proyek aktif.
   - Dilarang membaca file satu per satu atau mengambil keputusan sebelum konteks graph & knowledge memory diinisialisasi.
-  - **Selalu Update Knowledge**: Setelah menyelesaikan tugas penting, menambahkan fitur/skema, atau perubahan arsitektur, WAJIB panggil `ctx_knowledge(action="remember", ...)` agar memori proyek selalu mutakhir.
+  - **Selalu Update Knowledge & Anti-Redundansi**: Cek knowledge yang ada terlebih dahulu (`status`/`recall`) sebelum mencatat. Dilarang membuat entri duplikat/redundant atau mencatat cache di luar cakupan proyek. Selalu timpa/perbarui entri terkait via `ctx_knowledge(action="remember", ...)`.
 
 - **Watermark & Anti-AI Provenance**:
   - Dilarang menyisipkan invisible Unicode steganography (`U+200B-U+200F`, `U+FEFF`, `U+00AD`, `U+2060-U+2064`, dsb).
