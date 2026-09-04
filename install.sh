@@ -3,6 +3,21 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TIMESTAMP=$(date +%Y%m%d-%H%M%S)
+FORCE=0
+
+for arg in "$@"; do
+  case "$arg" in
+    -f|--force) FORCE=1 ;;
+    -h|--help)
+      echo "Usage: install.sh [-f|--force]"
+      echo "  -f, --force  overwrite files that already exist (default: skip files holding"
+      echo "               credential placeholders so local edits are preserved)"
+      exit 0 ;;
+    *)
+      echo "Unknown argument: $arg (supported: -f/--force)" >&2
+      exit 1 ;;
+  esac
+done
 
 # Platform Detection (Windows / Git Bash / macOS / Linux)
 case "$(uname -s)" in
@@ -41,9 +56,12 @@ for d in rules plugins skills workflows global_workflows; do
   fi
 done
 
-if [ ! -f "$CONFIG_HOME/mcp_config.json" ] && [ -f "$SCRIPT_DIR/antigravity/config/mcp_config.json" ]; then
+# mcp_config.json contains credential placeholders -> only install when missing (or --force)
+if [ -f "$SCRIPT_DIR/antigravity/config/mcp_config.json" ] && { [ "$FORCE" = "1" ] || [ ! -f "$CONFIG_HOME/mcp_config.json" ]; }; then
   cp "$SCRIPT_DIR/antigravity/config/mcp_config.json" "$CONFIG_HOME/mcp_config.json"
-  echo "    [✓] Antigravity mcp_config.json installed"
+  echo "    [✓] Antigravity mcp_config.json installed (isi placeholder YOUR_*)"
+else
+  echo "    [–] Antigravity mcp_config.json exists — skipped (use --force to overwrite)"
 fi
 
 # 2. OpenCode
@@ -51,12 +69,20 @@ echo -e "\n[>] Setting up OpenCode..."
 OC_HOME="${XDG_CONFIG_HOME:-$HOME/.config}/opencode"
 mkdir -p "$OC_HOME/plugins"
 
-for f in AGENTS.md prompt.md tui.json opencode.json; do
+for f in AGENTS.md prompt.md tui.json; do
   if [ -f "$SCRIPT_DIR/opencode/$f" ]; then
     cp "$SCRIPT_DIR/opencode/$f" "$OC_HOME/$f"
     echo "    [✓] OpenCode $f installed"
   fi
 done
+
+# opencode.json holds credential placeholders -> only install when missing (or --force)
+if [ -f "$SCRIPT_DIR/opencode/opencode.json" ] && { [ "$FORCE" = "1" ] || [ ! -f "$OC_HOME/opencode.json" ]; }; then
+  cp "$SCRIPT_DIR/opencode/opencode.json" "$OC_HOME/opencode.json"
+  echo "    [✓] OpenCode opencode.json installed (isi placeholder YOUR_B_AI_API_KEY)"
+else
+  echo "    [–] OpenCode opencode.json exists — skipped (use --force to overwrite)"
+fi
 
 if [ -d "$SCRIPT_DIR/opencode/plugins" ]; then
   cp -r "$SCRIPT_DIR/opencode/plugins/"* "$OC_HOME/plugins/" 2>/dev/null || true
@@ -68,9 +94,11 @@ echo -e "\n[>] Setting up Freebuff..."
 FB_HOME="$HOME/.freebuff"
 mkdir -p "$FB_HOME"
 
-if [ ! -f "$FB_HOME/mcp.json" ] && [ -f "$SCRIPT_DIR/freebuff/mcp.json" ]; then
+if [ -f "$SCRIPT_DIR/freebuff/mcp.json" ] && { [ "$FORCE" = "1" ] || [ ! -f "$FB_HOME/mcp.json" ]; }; then
   cp "$SCRIPT_DIR/freebuff/mcp.json" "$FB_HOME/mcp.json"
   echo "    [✓] Freebuff mcp.json installed"
+else
+  echo "    [–] Freebuff mcp.json exists — skipped (use --force to overwrite)"
 fi
 
 # 4. Universal Lean-CTX MCP Wrapper

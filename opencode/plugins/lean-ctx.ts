@@ -2,6 +2,10 @@ import { type Plugin, tool } from "@opencode-ai/plugin"
 import { Client } from "@modelcontextprotocol/sdk/client/index.js"
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js"
 
+/** Resolve lean-ctx binary: LEAN_CTX_BIN override, else PATH lookup (version-agnostic).
+ *  Mirrors the lean-ctx-mcp wrapper convention (tools/lean-ctx-mcp). */
+const LEAN_CTX_BIN = process.env.LEAN_CTX_BIN?.trim() || "lean-ctx"
+
 /** Lazy-init MCP client connected to lean-ctx via stdio.
  *  _clientPromise guards against concurrent getClient() calls. */
 let _client: Client | null = null
@@ -13,7 +17,7 @@ async function getClient(): Promise<Client> {
 
   _clientPromise = (async () => {
     const transport = new StdioClientTransport({
-      command: "lean-ctx",
+      command: LEAN_CTX_BIN,
       args: [],
       stderr: "pipe",
     })
@@ -283,7 +287,7 @@ export const LeanCtxOpenCodePlugin: Plugin = async (_ctx) => {
   try {
     dynamicTools = await buildDynamicTools()
   } catch {
-    console.error("[lean-ctx] failed to dynamically load mcp tools")
+    console.error(`[lean-ctx] failed to connect to lean-ctx (${LEAN_CTX_BIN}). Is it installed and on PATH, or is LEAN_CTX_BIN set?`)
   }
 
   return {

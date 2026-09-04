@@ -6,7 +6,7 @@
         "mcp-remote",
         "https://stitch.googleapis.com/mcp",
         "--header",
-        "X-Goog-Api-Key: AQ.Ab8RN6JKhU9C4n6pNhJ2YsZY6SyioEYVg56BrqH2J_ePCPiUuA"
+        "X-Goog-Api-Key: YOUR_STITCH_API_KEY"
       ],
       "command": "npx",
       "env": {}
@@ -21,17 +21,8 @@
         "GITHUB_PERSONAL_ACCESS_TOKEN": "YOUR_GITHUB_PERSONAL_ACCESS_TOKEN"
       }
     },
-    "laravel-boost": {
-      "args": [
-        "artisan",
-        "boost:mcp"
-      ],
-      "command": "D:\\Koding\\laragon\\bin\\php\\php-8.5.1-Win32-vs17-x64\\php.exe",
-      "cwd": "D:\\Koding\\Projek\\Skripsi\\oopedia",
-      "disabled": true
-    },
     "lean-ctx": {
-      "command": "D:/Koding/laragon/bin/nodejs/node-v26.7.0/node_modules/lean-ctx-bin/bin/lean-ctx.exe"
+      "command": "lean-ctx"
     },
     "lighthouse": {
       "args": [

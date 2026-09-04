@@ -1,0 +1,68 @@
+name: config-validation
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: JSON validity
+        run: |
+          set -e
+          while IFS= read -r f; do
+            node -e "JSON.parse(require('fs').readFileSync(process.argv[1], 'utf8'))" "$f"
+          done < <(find . -name '*.json' -not -path './.git/*')
+
+      - name: Secret scan (tidak boleh ada key asli di template)
+        run: |
+          set -e
+          hits=$(grep -rInE '(sk-[A-Za-z0-9]{16,}|AQ\.[A-Za-z0-9_-]{16,}|gh[pousr]_[A-Za-z0-9]{20,}|xox[baprs]-[A-Za-z0-9-]{10,})' \
+            --include='*.json' --include='*.md' --include='*.ts' --include='*.js' --include='*.sh' --include='*.ps1' \
+            . || true)
+          if [ -n "$hits" ]; then
+            echo "$hits"
+            echo "::error::live secret detected — ganti dengan placeholder YOUR_*"
+            exit 1
+          fi
+
+      - name: Machine-path scan (tidak boleh ada path absolut mesin)
+        run: |
+          set -e
+          hits=$(grep -rInE '(D:[\\]|C:[\\]Users|file:///C:|node-v[0-9]+\.[0-9]+/node_modules)' \
+            --include='*.json' --include='*.md' --include='*.ts' --include='*.js' --include='*.sh' --include='*.ps1' \
+            . || true)
+          if [ -n "$hits" ]; then
+            echo "$hits"
+            echo "::error::hardcoded machine path detected — pakai perintah PATH/lean-ctx generic"
+            exit 1
+          fi
+
+      - name: Bash syntax check
+        run: |
+          set -e
+          for f in $(find . -name '*.sh' -not -path './.git/*'); do
+            bash -n "$f"
+          done
+
+      - name: Directive consistency (dilarang menumpuk versi lean-ctx rules)
+        run: |
+          set -e
+          for f in $(find . \( -name 'AGENTS.md' -o -name 'GEMINI.md' \) -not -path './.git/*'); do
+            n=$(grep -c 'lean-ctx-rules-v' "$f" || true)
+            if [ "$n" -gt 1 ]; then
+              echo "::error::stacked lean-ctx rule versions in $f — sisakan satu versi kanonik"
+              exit 1
+            fi
+          done
+
+      - name: Skill consistency (repo self-check: duplikat nama & SKILL.md)
+        run: |
+          set -e
+          bash tools/check-skills-sync.sh --repo-only

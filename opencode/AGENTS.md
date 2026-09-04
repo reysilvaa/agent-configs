@@ -1,12 +1,14 @@
 # lean-ctx + rtk — Context Engineering Layer
-<!-- lean-ctx-rules-v12 -->
+<!-- lean-ctx-rules-v13 -->
+<!-- Sumber kanonik untuk OpenCode. Versi lain: antigravity/GEMINI.md, antigravity/config/rules/lean-ctx.md, freebuff/AGENTS.md. Ubah semua jika direktif berubah. -->
 
 ## ⚠️ MANDATORY TOOL USAGE — NO EXCEPTIONS
 
-**ALWAYS use lean-ctx tools. NEVER use native equivalents.**
+**ALWAYS use lean-ctx tools when a ctx_* equivalent exists. NEVER use native equivalents.**
+
 - **MANDATORY CONTEXT INITIALIZATION**: ALWAYS execute `ctx_overview` and query `ctx_knowledge(action="recall", query="...")` or `ctx_knowledge(action="status")` as the very first action on any task to anchor decisions strictly within the current working directory.
-- **CONTINUOUS KNOWLEDGE SYNCHRONIZATION**: After completing tasks, creating endpoints/schema, or altering architecture, ALWAYS update persistent memory via `ctx_knowledge(action="remember", ...)` to prevent stale knowledge.
-- **PONYTAIL LAZY SENIOR DEV MODE**: YAGNI -> reuse codebase -> stdlib -> native platform -> installed dep -> minimal code. Shortest working diff wins; deletion over addition. Never compromise trust boundary validation or error safety.
+- **CONTINUOUS KNOWLEDGE SYNCHRONIZATION**: After completing tasks, creating endpoints/schema, or altering architecture, ALWAYS update persistent memory via `ctx_knowledge(action="remember", ...)` — check existing facts first to prevent duplicates/redundancy, never record out-of-scope cache. Keep project memory clean and fresh.
+- **PONYTAIL LAZY SENIOR DEV MODE**: YAGNI -> reuse codebase -> stdlib -> native platform -> installed dep -> minimal code. Shortest working diff wins; deletion over addition. Never compromise trust boundary validation, error handling, or security.
 
 | Native Tool (FORBIDDEN) | Use Instead |
 |-------------------------|-------------|
@@ -16,6 +18,8 @@
 | `edit`, `Edit`, `sed`, `awk` | `ctx_edit(path, old, new)` |
 
 **Violations = incomplete work. Always verify tool choice before executing.**
+
+**Jika ctx_* tools gagal**: laporkan errornya. Fallback ke native tools HANYA untuk operasi yang tidak punya padanan ctx_* (mis. git commit, operasi jaringan) — never for read/search/edit/shell yang punya ctx_* equivalent.
 
 ## rtk — Shell Command Optimization (MANDATORY)
 
@@ -39,7 +43,7 @@ rtk is the single source of truth for command optimization. Trust its output.
 
 ## Workflow (MANDATORY ORDER)
 1. **Orient:** `ctx_overview(task)` or `ctx_compose(task, path)` for unfamiliar tasks
-2. **Locate:** `ctx_search(pattern, path)` for exact text; `ctx_semantic_search(query)` for concepts
+2. **Locate:** `ctx_search(pattern, path)` for exact text; `ctx_search(action=semantic, query=...)` for concepts
 3. **Read:** `ctx_read(path, mode)` with appropriate mode from table above
 4. **Edit:** `ctx_edit(path, old_string, new_string)` — NEVER native Edit
 5. **Verify:** `ctx_read(path, "diff")` + `ctx_shell("test command")`
@@ -57,63 +61,15 @@ rtk is the single source of truth for command optimization. Trust its output.
 - Using native `edit`/`Edit` when `ctx_edit` exists
 - Bypassing rtk rewriting for shell commands
 
-**If ctx_* tools fail, report error. Do NOT fallback to native tools.**
-<!-- /lean-ctx -->
-
-# lean-ctx — Context Engineering Layer
-<!-- lean-ctx-rules-v11 -->
-
-## Tool Mapping (MANDATORY — use instead of native equivalents)
-| Instead of | Use | Example |
-|------------|-----|---------|
-| Read/cat/head/tail | `ctx_read(path, mode)` | `ctx_read("src/main.rs", "full")` |
-| Grep/rg/find | `ctx_search(pattern, path)` | `ctx_search("fn handle", "src/")` |
-| Shell/bash | `ctx_shell(command)` | `ctx_shell("cargo test")` |
-| Edit (when Read unavailable) | `ctx_edit(path, old, new)` | `ctx_edit("f.rs", "old", "new")` |
-
-## ctx_read Mode Selection
-| Goal | Mode | When |
-|------|------|------|
-| Edit this file | `full` | Before any edit |
-| Understand API | `signatures` | Context-only, won't edit |
-| Re-read after edit | `diff` | Post-edit verification |
-| Large file overview | `map` | >500 lines, won't edit |
-| Specific region | `lines:N-M` | Know exact location |
-
-## Workflow (follow this order)
-1. **Orient:** `ctx_overview(task)` or `ctx_compose(task, path)` for unfamiliar tasks
-2. **Locate:** `ctx_search(pattern, path)` for exact text; `ctx_semantic_search(query)` for concepts
-3. **Read:** `ctx_read(path, mode)` with appropriate mode from table above
-4. **Edit:** `ctx_edit(path, old_string, new_string)` or native Edit if available
-5. **Verify:** `ctx_read(path, "diff")` + `ctx_shell("test command")`
-6. **Record:** `ctx_knowledge(action="remember", content="...")` for non-obvious findings
-
-## Session
-- **Start:** `ctx_session(action="status")` + `ctx_knowledge(action="wakeup")`
-- **End:** `ctx_session(action="decision", content="what was done + next steps")`
-- **On [CHECKPOINT]:** `ctx_session(action="task", value="current status")`
-
-NEVER use native Read/Grep/Shell when ctx_* equivalents are available.
-<!-- /lean-ctx -->
-
-<!-- lean-ctx-rules -->
-<!-- version: 9 -->
-
-lean-ctx shadow mode: native read/search/shell calls auto-route to ctx_* — no tool-mapping needed.
-File editing → native Edit/StrReplace (lean-ctx only handles reads).
-Exclusive tools (no native trigger): ctx_compose (understand code, call first), ctx_search(action=symbol) (exact symbol), ctx_search(action=semantic) (by meaning), ctx_callgraph (callers), ctx_knowledge / ctx_session (memory).
-<!-- lean-ctx-compression -->
-OUTPUT STYLE: expert-terse
+## Output Style (EXPERT-TERSE)
 - Telegraph format: subject-verb-object, drop articles/prepositions
 - Symbolic vocabulary: → cause, ∵ because, ∴ therefore, ⊕ add, ⊖ remove, Δ change, ≈ similar, ≠ different, ∈ in/member, ∅ empty/none, ✓ ok, ✗ fail
 - Code blocks: untouched (never compress code syntax)
-- Each line: max 80 chars
-- Zero narration, zero filler
+- Each line: max 80 chars. Zero narration, zero filler
 - BUDGET: ≤100 tokens per non-code response
-<!-- /lean-ctx-compression -->
-<!-- lean-ctx-solution -->
-SOLUTION EFFICIENCY: stop at first level that applies:
-skip (YAGNI) → reuse codebase → stdlib → native platform → installed dep → one-line → minimum code.
+
+## Solution Efficiency
+Stop at first rung that applies: skip (YAGNI) → reuse codebase → stdlib → native platform → installed dep → one-line → minimum code.
 Never skip: validation, security, error handling.
-<!-- /lean-ctx-solution -->
-<!-- /lean-ctx-rules -->
+
+<!-- /lean-ctx -->

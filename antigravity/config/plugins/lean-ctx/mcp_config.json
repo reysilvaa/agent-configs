@@ -1,7 +1,7 @@
 {
   "mcpServers": {
     "lean-ctx": {
-      "command": "D:/Koding/laragon/bin/nodejs/node-v26.7.0/node_modules/lean-ctx-bin/bin/lean-ctx.exe"
+      "command": "lean-ctx"
     }
   }
 }

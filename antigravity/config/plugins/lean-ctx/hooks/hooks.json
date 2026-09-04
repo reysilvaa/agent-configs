@@ -4,7 +4,7 @@
       {
         "hooks": [
           {
-            "command": "D:/Koding/laragon/bin/nodejs/node-v26.7.0/node_modules/lean-ctx-bin/bin/lean-ctx.exe hook observe",
+            "command": "lean-ctx hook observe",
             "type": "command"
           }
         ],
@@ -15,7 +15,7 @@
       {
         "hooks": [
           {
-            "command": "D:/Koding/laragon/bin/nodejs/node-v26.7.0/node_modules/lean-ctx-bin/bin/lean-ctx.exe hook observe",
+            "command": "lean-ctx hook observe",
             "type": "command"
           }
         ],
@@ -26,7 +26,7 @@
       {
         "hooks": [
           {
-            "command": "D:/Koding/laragon/bin/nodejs/node-v26.7.0/node_modules/lean-ctx-bin/bin/lean-ctx.exe hook observe",
+            "command": "lean-ctx hook observe",
             "type": "command"
           }
         ],

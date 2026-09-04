@@ -21,7 +21,7 @@ agent-configs/
 │   └── config/
 │       ├── rules/               # lean-ctx, ponytail, watermarks-remover
 │       ├── plugins/             # Antigravity plugins
-│       ├── skills/              # 60+ curated engineering skills
+│       ├── skills/              # 56 curated engineering skill modules
 │       ├── workflows/           # graphify & custom workflows
 │       └── mcp_config.json      # MCP servers setup
 ├── opencode/                    # OpenCode runtime
@@ -41,7 +41,8 @@ agent-configs/
 │       └── README.md            # Comprehensive docs & verification
 ├── install.bat                  # 1-click Windows batch launcher (double-click)
 ├── install.ps1                  # 1-click Windows PowerShell installer (with automated backups)
-├── install.sh                   # 1-click Linux/macOS installer
+├── install.sh                   # 1-click Linux/macOS installer (dgn opsi -f/--force)
+├── .github/workflows/ci.yml     # CI: JSON valid, secret-scan, machine-path scan, bash -n
 └── README.md
 ```
 
@@ -81,14 +82,72 @@ chmod +x install.sh
 
 ## Credentials Setup
 
-Setelah instalasi selesai, sesuaikan token Anda di file konfigurasi lokal:
+Setelah instalasi selesai, sesuaikan token Anda di file konfigurasi lokal
+(file di repo ini bebas secret — semua kredensial berupa placeholder `YOUR_*`):
 
 1. **Antigravity**: `~/.gemini/config/mcp_config.json`
-   - Ganti `YOUR_GOOGLE_API_KEY` dan `YOUR_GITHUB_PERSONAL_ACCESS_TOKEN`.
+   - Ganti `YOUR_GITHUB_PERSONAL_ACCESS_TOKEN` dan `YOUR_STITCH_API_KEY`.
 2. **OpenCode**: `~/.config/opencode/opencode.json`
-   - Atur provider API keys (OpenAI / OpenRouter / Anthropic / Gemini).
-3. **Freebuff**: `~/.freebuff/mcp.json`
-   - Sesuaikan GitHub token dan Google Stitch key.
+   - Ganti `YOUR_B_AI_API_KEY` dengan API key B.ai (atau tambahkan provider lain).
+   - Catatan: file ini hanya disalin installer jika belum ada, supaya key lokal Anda
+     tidak tertimpa saat install ulang. Timpa paksa dengan `--force`/`-Force`.
+3. **Freebuff**: registri approval dikelola via UI **Settings > MCP**
+   - `~/.freebuff/mcp.json` berbasis hash dan **per-mesin**; jangan disalin mentah
+     antar mesin — regenerate lewat UI di tiap mesin.
+
+> **Keamanan**: jangan commit API key asli (`sk-…`, `AQ.…`, token GitHub) atau path
+> absolut mesin ke repo ini — CI akan menolak. Jika key pernah ter-commit ke git
+> history, **rotate/revoke key tersebut segera** (menghapus dari HEAD tidak cukup;
+> key tetap terbaca dari history).
+
+### Update konfigurasi setelah repo berubah
+
+Jalankan ulang installer untuk menyegarkan file template:
+
+```bash
+# Linux / macOS / Git Bash
+./install.sh --force
+```
+
+```powershell
+# Windows (PowerShell)
+.\install.ps1 -Force
+```
+
+---
+
+## Dukungan Platform (Matrix)
+
+| Komponen | Windows | macOS | Linux |
+|---|---|---|---|
+| `install.sh` | ✅ (Git Bash / MSYS / CYGWIN) | ✅ | ✅ (XDG-aware) |
+| `install.ps1` / `install.bat` | ✅ native | ✅ lewat pwsh (HOME/XDG-aware) | ✅ lewat pwsh (HOME/XDG-aware) |
+| Wrapper `lean-ctx-mcp` | ✅ butuh Git Bash; fallback langsung lean-ctx | ✅ | ✅ |
+| Template konfigurasi | ✅ | ✅ | ✅ |
+| MCP remote (`npx`) | ✅ | ✅ | ✅ |
+
+Pilih jalur instalasi sesuai OS:
+
+- **Windows**: `install.bat` (double-click) / `install.ps1` — atau `install.sh` dalam Git Bash.
+- **macOS / Linux**: `./install.sh` (atau `pwsh ./install.ps1` bila PowerShell tersedia).
+
+### Prasyarat
+
+- **Git for Windows (Git Bash)** — wajib untuk mode penuh wrapper di Windows
+  (auto-deteksi via `git.exe`; override lokasi bash dengan `OMO_CODEX_GIT_BASH_PATH`).
+  Tanpa Git Bash, `lean-ctx-mcp.cmd` tetap berjalan dalam mode fallback: langsung
+  memanggil lean-ctx via `LEAN_CTX_BIN` atau PATH (tanpa deteksi root proyek/watchdog).
+- **lean-ctx** tersedia di salah satu: PATH (`npm i -g lean-ctx-bin`), env `LEAN_CTX_BIN`,
+  atau ditemukan oleh scan multi-runtime wrapper (npm/nvm/fnm/volta/asdf/brew + runtime
+  Node aktif di PATH — mencakup instalasi non-standar seperti Laragon selama node-nya di PATH).
+- **Node.js ≥ 18** untuk lean-ctx & plugin.
+- **rtk** (opsional, direkomendasikan) untuk optimasi perintah shell.
+
+Cek kesehatan cepat:
+
+```bash
+bash tools/lean-ctx-mcp/lean-ctx-mcp.sh --doctor
+```
 
 ---
 
@@ -105,4 +164,21 @@ Fitur wrapper:
 - **Zero hardcoded paths**: 100% deteksi runtime via PATH lookup dan multi-runtime node version scan.
 - **Tahan upgrade**: Otomatis mendeteksi node/lean-ctx versi terbaru (`sort -V -r`).
 - **Mode debug**: `--print-bin` (verifikasi binary) dan `--print-root` (verifikasi root aktif).
+
+---
+
+## Verifikasi Skill Terpasang (`tools/check-skills-sync.sh`)
+
+Memastikan skill di `~/.gemini/config/skills` sinkron dengan repo: setiap skill repo terpasang (folder), tidak ada sisa lama (mis. `anti-slop` yang sudah dihapus dari repo), tidak ada dua folder dengan nama skill sama (deteksi duplikat `name:` seperti `anti-slop` vs `install-anti-slop`), dan isi (SKILL.md + aset) identik byte-per-byte.
+
+```bash
+# Cek penuh: skill terpasang vs repo (exit 1 jika ada temuan)
+bash tools/check-skills-sync.sh
+
+# Self-check repo saja (duplikat nama, SKILL.md) — dipakai CI
+bash tools/check-skills-sync.sh --repo-only
+
+# Abaikan folder yang sengaja eksternal (mis. skill graphify yang tidak diship di repo)
+bash tools/check-skills-sync.sh --ignore graphify
+```
 

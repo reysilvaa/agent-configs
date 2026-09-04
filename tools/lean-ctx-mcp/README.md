@@ -91,16 +91,16 @@ Uji wrapper langsung dari terminal:
 
 ```bash
 # 1. Verifikasi deteksi binary
-./scripts/lean-ctx-mcp/lean-ctx-mcp.sh --print-bin
+./tools/lean-ctx-mcp/lean-ctx-mcp.sh --print-bin
 
 # 2. Verifikasi deteksi root dari dalam repo
-./scripts/lean-ctx-mcp/lean-ctx-mcp.sh --print-root
+./tools/lean-ctx-mcp/lean-ctx-mcp.sh --print-root
 
 # 3. Verifikasi dari $HOME (mensimulasikan spawn client stdio)
-(cd "$HOME" && ./scripts/lean-ctx-mcp/lean-ctx-mcp.sh --print-root)
+(cd "$HOME" && ~/.local/bin/lean-ctx-mcp.sh --print-root)
 
 # 4. Verifikasi launcher Windows (jika di Windows)
-cmd.exe /d /s /c scripts\lean-ctx-mcp\lean-ctx-mcp.cmd --print-bin
+cmd.exe /d /s /c tools\lean-ctx-mcp\lean-ctx-mcp.cmd --print-bin
 ```
 
 ## Rollback

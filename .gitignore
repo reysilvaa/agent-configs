@@ -1,9 +1,24 @@
+# Backups
 *.bak
 *.bak-*
 *.backup-*
+backup-*/
+
+# Freebuff desktop app state inside the repo (project-id, dsb) — per-mesin
+.freebuff/
+
+# Machine-local overrides & secrets (jangan commit)
+*.local.json
+.env
+.env.*
+!.env.example
+
+# Tooling artifacts
 node_modules/
 __pycache__/
 *.pyc
 *.log
+
+# OS noise
 .DS_Store
 Thumbs.db
