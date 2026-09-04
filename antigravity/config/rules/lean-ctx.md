@@ -3,7 +3,7 @@
 ## 1. MANDATORY TOOLS & RTK
 - NEVER use native file/search/shell tools (`view_file`, `grep_search`, `write_to_file`, `replace_file_content`, `run_command`, `list_dir`).
 - ALWAYS use lean-ctx equivalents (`ctx_read`, `ctx_search`, `ctx_edit`, `ctx_shell`, `ctx_tree`, `ctx_glob`, `ctx_url_read`, `ctx_git_read`).
-- File editing MUST use `ctx_edit`. New files created via `ctx_shell('rtk New-Item ...')` then edited via `ctx_edit`.
+- File editing MUST use `ctx_edit` (fallback `ctx_patch`). New files created via `ctx_shell('rtk New-Item ...')` then edited via `ctx_edit`. NEVER use native edit tools.
 - ALWAYS prefix shell execution with `rtk` (e.g. `ctx_shell('rtk <command>')`).
 
 ## 2. CONTEXT COMPRESSION & INTELLIGENT TRIAGE

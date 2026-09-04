@@ -17,12 +17,12 @@ Referensi relatif terhadap direktori config yang terpasang
 - ALWAYS initialize task context via ctx_overview and ctx_knowledge based on the currently open project.
 - ALWAYS update & persist new findings and completed tasks via ctx_knowledge(action="remember"). Check existing facts before writing to prevent redundancy; never create duplicate or out-of-scope entries. Never leave project memory stale.
 - ALWAYS prefix shell commands with rtk (e.g. ctx_shell('rtk npm install')).
-- Edits MUST use ctx_edit. NEVER use replace_file_content.
+- Edits MUST use ctx_edit (fallback ctx_patch). NEVER use native edit tools (replace_file_content, write_to_file).
 
 2. DYNAMIC MCP SERVER DISCOVERY
 
-- Auto-detect & use registered MCP servers from mcp_config.json (github, lean-ctx, lighthouse, stitch, svelte) — daftar aktual mengikuti file yang terpasang di mesin.
-- Use ctx_tools / call_mcp_tool dynamically matching task domain without manual prompting.
+- Auto-detect & use registered MCP servers from active environment / mcp_config.json dynamically.
+- Use ctx_tools / call_mcp_tool matching task domain; avoid relying on static hardcoded lists.
 
 3. OUTPUT FORMAT (EXPERT-TERSE)
 
