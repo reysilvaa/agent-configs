@@ -69,3 +69,26 @@ Panduan utama repository Rosanti Bike — rental motor dengan 3 komponen: backen
   - Prioritaskan penghapusan kode daripada penambahan. Diff terkecil menang; jangan potong kompas pada validasi input, error handling, atau keamanan.
   - Tandai penyederhanaan sengaja dengan komentar `// ponytail: <ceiling>`.
 
+
+
+## lean-ctx MCP Tool Profile — Freebuff (PENTING)
+
+lean-ctx 3.10.0 mendaftarkan **78 MCP tools**, tapi jumlah tool yang
+di-advertise via `tools/list` dikontrol profile (`lean`/`minimal`/`standard`/`power`):
+
+- `lean` (default) → hanya 12 tool (lazy core) — Freebuff cuma menampilkan ~12 tool.
+- `standard` → ~18 tool.
+- `power` → **63 tool di-advertise via MCP** (sisa tool tetap callable via `ctx_call`).
+
+Agar connector lean-ctx di Freebuff menampilkan set lengkap 63 tool
+(`ctx_overview`, `ctx_knowledge`, `ctx_plan`, `ctx_review`, `ctx_memory`,
+`ctx_repomap`, dll.), pastikan profile `power` aktif di mesin target:
+
+    lean-ctx tools power
+
+Persist di `~/.config/lean-ctx/config.toml` (`tool_profile = "power"`).
+Revert kapan saja dengan `lean-ctx tools lean`.
+
+Setelah mengganti profile, manifest tool server berubah → **re-approve ulang
+connector lean-ctx di Freebuff** (Settings > MCP) supaya 63 tool muncul
+(registri approval `~/.freebuff/mcp.json` berbasis hash manifest).
