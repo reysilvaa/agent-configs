@@ -9,7 +9,11 @@ import type { Plugin } from "@opencode-ai/plugin"
 
 export const RtkOpenCodePlugin: Plugin = async ({ $ }) => {
   try {
-    await $`which rtk`.quiet()
+    const versionCheck = await $`rtk --version`.quiet().nothrow()
+    if (versionCheck.exitCode !== 0) {
+      console.warn("[rtk] rtk binary not found in PATH — plugin disabled")
+      return {}
+    }
   } catch {
     console.warn("[rtk] rtk binary not found in PATH — plugin disabled")
     return {}
@@ -18,18 +22,24 @@ export const RtkOpenCodePlugin: Plugin = async ({ $ }) => {
   return {
     "tool.execute.before": async (input, output) => {
       const tool = String(input?.tool ?? "").toLowerCase()
-      if (tool !== "bash" && tool !== "shell") return
-      const args = output?.args
+      if (tool !== "bash" && tool !== "shell" && tool !== "ctx_shell") return
+      // SAFETY: OpenCode tool execute hook passes arbitrary input/output records
+      const rawInput = input as { args?: Record<string, unknown> } | undefined
+      // SAFETY: output.args is mutable payload for tool parameters
+      const rawOutput = output?.args as Record<string, unknown> | undefined
+      const args = rawOutput ?? rawInput?.args
       if (!args || typeof args !== "object") return
 
-      const command = (args as Record<string, unknown>).command
+      const command = args.command
       if (typeof command !== "string" || !command) return
+      if (command.startsWith("rtk ") || command === "rtk") return
 
       try {
         const result = await $`rtk rewrite ${command}`.quiet().nothrow()
-        const rewritten = String(result.stdout).trim()
+        const rawStdout = typeof result.text === "function" ? result.text() : String(result.stdout)
+        const rewritten = rawStdout.trim()
         if (rewritten && rewritten !== command) {
-          ;(args as Record<string, unknown>).command = rewritten
+          args.command = rewritten
         }
       } catch {
         // rtk rewrite failed — pass through unchanged
@@ -37,3 +47,5 @@ export const RtkOpenCodePlugin: Plugin = async ({ $ }) => {
     },
   }
 }
+
+export default RtkOpenCodePlugin

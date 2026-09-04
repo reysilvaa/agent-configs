@@ -114,6 +114,12 @@ if ($Freebuff) {
     Write-Host "`n[>] Setting up Freebuff..." -ForegroundColor Yellow
     New-Item -ItemType Directory -Path $FbHome -Force | Out-Null
 
+    $SrcFbAgents = Join-Path $ScriptDir 'freebuff/AGENTS.md'
+    if (Test-Path $SrcFbAgents) {
+        Copy-Item -Path $SrcFbAgents -Destination (Join-Path $FbHome 'AGENTS.md') -Force
+        Write-Host '[✓] Freebuff AGENTS.md installed' -ForegroundColor Green
+    }
+
     # mcp.json adalah registri approval per-mesin -> hanya install saat belum ada (atau -Force)
     $TargetFbMcp = Join-Path $FbHome 'mcp.json'
     $SrcFbMcp = Join-Path $ScriptDir 'freebuff/mcp.json'

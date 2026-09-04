@@ -94,6 +94,11 @@ echo -e "\n[>] Setting up Freebuff..."
 FB_HOME="$HOME/.freebuff"
 mkdir -p "$FB_HOME"
 
+if [ -f "$SCRIPT_DIR/freebuff/AGENTS.md" ]; then
+  cp "$SCRIPT_DIR/freebuff/AGENTS.md" "$FB_HOME/AGENTS.md"
+  echo "    [✓] Freebuff AGENTS.md installed"
+fi
+
 if [ -f "$SCRIPT_DIR/freebuff/mcp.json" ] && { [ "$FORCE" = "1" ] || [ ! -f "$FB_HOME/mcp.json" ]; }; then
   cp "$SCRIPT_DIR/freebuff/mcp.json" "$FB_HOME/mcp.json"
   echo "    [✓] Freebuff mcp.json installed"
