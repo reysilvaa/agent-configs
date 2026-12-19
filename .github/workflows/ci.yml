@@ -62,7 +62,7 @@ jobs:
             fi
           done
 
-      - name: Skill consistency (repo self-check: duplikat nama & SKILL.md)
+      - name: "Skill consistency (repo self-check: duplikat nama & SKILL.md)"
         run: |
           set -e
           bash tools/check-skills-sync.sh --repo-only
