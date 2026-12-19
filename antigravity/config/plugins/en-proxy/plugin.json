@@ -1,0 +1,6 @@
+{
+  "name": "en-proxy",
+  "version": "1.0.0",
+  "description": "Pre-AI English compression hook via Cloudflare Worker proxy.",
+  "enabled": true
+}
