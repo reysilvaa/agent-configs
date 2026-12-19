@@ -7,8 +7,7 @@ Master configuration loading modular directives:
 - Watermark & Anti-Provenance: [rules/watermarks-remover.md](rules/watermarks-remover.md)
 - Ponytail Lazy Engineering: [rules/ponytail.md](rules/ponytail.md)
 
-Referensi relatif terhadap direktori config yang terpasang
-(`~/.gemini/config/`); konten lengkap dimuat dari file yang ditautkan.
+Paths are relative to the installed config directory (`~/.gemini/config/`); full content is loaded from linked files.
 
 1. MANDATORY TOOLS & RTK
 
@@ -30,4 +29,4 @@ Referensi relatif terhadap direktori config yang terpasang
 - Zero narration, zero fluff.
 - BUDGET: <=100 tokens per non-code response.
 
-<!-- lean-ctx-directives: pastikan konsisten dengan opencode/AGENTS.md (v13), antigravity/config/rules/lean-ctx.md, dan freebuff/AGENTS.md -->
+<!-- lean-ctx-directives: keep consistent with opencode/AGENTS.md (v13), antigravity/config/rules/lean-ctx.md, and freebuff/AGENTS.md -->

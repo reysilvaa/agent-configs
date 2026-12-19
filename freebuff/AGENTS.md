@@ -16,7 +16,7 @@ Repositori konfigurasi terpusat & siap pakai untuk **Antigravity (AGY)**, **Open
 
 ## Konvensi & Best Practices
 
-- **Template bebas secret & path mesin**: jangan commit API key asli atau path absolut mesin (contoh: path drive Windows, folder user lokal, URI file ke direktori home). Ganti placeholder `YOUR_*`, lalu isi di salinan lokal setelah instalasi.
+- **Secret & machine-path free templates**: never commit real API keys or absolute machine paths (e.g., Windows drive paths, local user folders, home file URIs). Replace `YOUR_*` placeholders in local copies after install.
 - **Satu sumber direktif**: aturan lean-ctx/ponytail/watermark diduplikasi antar platform dengan sengaja (tiap klien tidak punya mekanisme include), tapi harus diubah serentak. Cari penanda `lean-ctx-rules-v13` (kanonik: opencode/AGENTS.md) dan `<!-- lean-ctx-directives` (GEMINI.md), lalu samakan semuanya. Dilarang menumpuk versi lama di file yang sama.
 - Jangan baca file satu per satu; baca `AGENTS.md`/README di folder terkait untuk konteks.
 - Ubah file konfigurasi hanya lewat repo ini lalu jalankan installer — jangan edit langsung di `~/.gemini`, `~/.config/opencode`, atau `~/.freebuff` (kecuali placeholder kredensial).
@@ -24,7 +24,7 @@ Repositori konfigurasi terpusat & siap pakai untuk **Antigravity (AGY)**, **Open
 ## Aturan Universal (Antigravity, Freebuff, OpenCode)
 
 - **Inisialisasi Konteks & Knowledge (MANDATORY)**:
-  - Wajib eksekusi `ctx_overview` dan kueri `ctx_knowledge(action="recall", query="...")` atau `ctx_knowledge(action="status")` sebagai langkah PERTAMA di setiap sesi/task berdasarkan direktori proyek aktif.
+  - MUST execute `ctx_overview` and query `ctx_knowledge(action="recall", query="...")` or `ctx_knowledge(action="status")` as the FIRST step in every session/task for the active project directory.
   - Dilarang membaca file satu per satu atau mengambil keputusan sebelum konteks graph & knowledge memory diinisialisasi.
   - **Selalu Update Knowledge & Anti-Redundansi**: cek knowledge yang ada terlebih dahulu (`status`/`recall`) sebelum mencatat. Dilarang membuat entri duplikat/redundant atau mencatat cache di luar cakupan proyek. Selalu timpa/perbarui entri terkait via `ctx_knowledge(action="remember", ...)`.
 
@@ -49,7 +49,7 @@ di-advertise via `tools/list` dikontrol profile (`lean`/`minimal`/`standard`/`po
 
 Agar connector lean-ctx di Freebuff menampilkan set lengkap
 (`ctx_overview`, `ctx_knowledge`, `ctx_plan`, `ctx_review`, `ctx_memory`,
-`ctx_repomap`, dll.), pastikan profile `power` aktif di mesin target:
+`ctx_repomap`, etc.), ensure the `power` profile is active on the target machine:
 
     lean-ctx tools power
 

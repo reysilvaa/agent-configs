@@ -1,7 +1,15 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-}")" 2>/dev/null && pwd || true)"
+REMOTE_TMP=""
+if [ -z "$SCRIPT_DIR" ] || [ ! -d "$SCRIPT_DIR/antigravity" ]; then
+  REMOTE_TMP="$(mktemp -d)"
+  trap 'rm -rf "$REMOTE_TMP"' EXIT
+  echo "[>] Downloading agent-configs from GitHub..."
+  curl -fsSL "https://github.com/reysilvaa/agent-configs/archive/refs/heads/main.tar.gz" | tar -xz -C "$REMOTE_TMP"
+  SCRIPT_DIR="$(find "$REMOTE_TMP" -mindepth 1 -maxdepth 1 -type d | head -1)"
+fi
 TIMESTAMP=$(date +%Y%m%d-%H%M%S)
 FORCE=0
 
@@ -43,6 +51,7 @@ if [ -d "$CONFIG_HOME" ] && [ "$(ls -A "$CONFIG_HOME" 2>/dev/null)" ]; then
   mkdir -p "$BACKUP_DIR"
   cp -r "$CONFIG_HOME"/* "$BACKUP_DIR/" 2>/dev/null || true
   echo "    Backed up existing config to $BACKUP_DIR"
+  ls -1dt "$GEMINI_HOME"/backup-* 2>/dev/null | tail -n +3 | xargs -r rm -rf
 fi
 
 [ -f "$SCRIPT_DIR/antigravity/GEMINI.md" ] && cp "$SCRIPT_DIR/antigravity/GEMINI.md" "$GEMINI_HOME/GEMINI.md"

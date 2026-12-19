@@ -62,6 +62,10 @@ if ($Antigravity) {
         $BackupDir = Join-Path $GeminiHome ('backup-' + $Timestamp)
         Copy-Item -Path $ConfigHome -Destination $BackupDir -Recurse -Force
         Write-Host "[+] Backed up existing config to $BackupDir" -ForegroundColor Gray
+        Get-ChildItem -Path $GeminiHome -Directory -Filter 'backup-*' |
+            Sort-Object LastWriteTime -Descending |
+            Select-Object -Skip 2 |
+            Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
     }
 
     Copy-Item -Path (Join-Path $ScriptDir 'antigravity/GEMINI.md') -Destination (Join-Path $GeminiHome 'GEMINI.md') -Force
