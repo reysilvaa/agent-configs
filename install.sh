@@ -65,27 +65,30 @@ for d in rules plugins skills workflows global_workflows; do
   fi
 done
 
-# Fetch latest upstream plugins (ponytail, lean-ctx, modern-web-guidance, agy-fast)
+# Fetch latest upstream plugins in parallel
 if command -v curl >/dev/null 2>&1 && command -v tar >/dev/null 2>&1; then
   for spec in "ponytail|DietrichGebert/ponytail|skills rules" "lean-ctx|yvgude/lean-ctx|hooks" "modern-web-guidance-plugin|GoogleChrome/modern-web-guidance|skills" "agy-fast|INK-Q/agy-fast|rules skills"; do
-    IFS='|' read -r pname prepo pdirs <<< "$spec"
-    tag="$(curl -fsSL "https://api.github.com/repos/$prepo/releases/latest" 2>/dev/null | sed -n 's/.*"tag_name":[[:space:]]*"\([^"]*\)".*/\1/p' | head -1)"
-    if [ -n "$tag" ]; then
-      tmp="$(mktemp -d)"
-      if curl -fsSL "https://api.github.com/repos/$prepo/tarball/$tag" | tar -xz -C "$tmp" 2>/dev/null; then
-        sroot="$(find "$tmp" -mindepth 1 -maxdepth 1 -type d | head -1)"
-        for sub in $pdirs; do
-          if [ -d "$sroot/$sub" ]; then
-            rm -rf "$CONFIG_HOME/plugins/$pname/$sub"
-            mkdir -p "$CONFIG_HOME/plugins/$pname"
-            cp -r "$sroot/$sub" "$CONFIG_HOME/plugins/$pname/$sub"
-          fi
-        done
-        echo "    [✓] $pname synced to latest ($tag)"
+    (
+      IFS='|' read -r pname prepo pdirs <<< "$spec"
+      tag="$(curl -fsSL "https://api.github.com/repos/$prepo/releases/latest" 2>/dev/null | sed -n 's/.*"tag_name":[[:space:]]*"\([^"]*\)".*/\1/p' | head -1)"
+      if [ -n "$tag" ]; then
+        tmp="$(mktemp -d)"
+        if curl -fsSL "https://api.github.com/repos/$prepo/tarball/$tag" | tar -xz -C "$tmp" 2>/dev/null; then
+          sroot="$(find "$tmp" -mindepth 1 -maxdepth 1 -type d | head -1)"
+          for sub in $pdirs; do
+            if [ -d "$sroot/$sub" ]; then
+              rm -rf "$CONFIG_HOME/plugins/$pname/$sub"
+              mkdir -p "$CONFIG_HOME/plugins/$pname"
+              cp -r "$sroot/$sub" "$CONFIG_HOME/plugins/$pname/$sub"
+            fi
+          done
+          echo "    [✓] $pname synced to latest ($tag)"
+        fi
+        rm -rf "$tmp"
       fi
-      rm -rf "$tmp"
-    fi
+    ) &
   done
+  wait
 fi
 
 # mcp_config.json contains credential placeholders -> only install when missing (or --force)

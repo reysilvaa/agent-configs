@@ -82,35 +82,43 @@ if ($Antigravity) {
         }
     }
 
-    # Fetch latest upstream plugins (ponytail, lean-ctx, modern-web-guidance, agy-fast)
+    # Fetch latest upstream plugins in parallel
     $Upstreams = @(
         @{ Name = 'ponytail'; Repo = 'DietrichGebert/ponytail'; Dirs = @('skills', 'rules') },
         @{ Name = 'lean-ctx'; Repo = 'yvgude/lean-ctx'; Dirs = @('hooks') },
         @{ Name = 'modern-web-guidance-plugin'; Repo = 'GoogleChrome/modern-web-guidance'; Dirs = @('skills') },
         @{ Name = 'agy-fast'; Repo = 'INK-Q/agy-fast'; Dirs = @('rules', 'skills') }
     )
-    foreach ($u in $Upstreams) {
-        try {
-            $rel = Invoke-RestMethod "https://api.github.com/repos/$($u.Repo)/releases/latest" -Headers @{ 'User-Agent' = 'agent-config-install' } -ErrorAction Stop
-            $tmp = Join-Path ([IO.Path]::GetTempPath()) "up-$($u.Name)-$(Get-Random)"
-            New-Item -ItemType Directory -Path $tmp -Force | Out-Null
-            Invoke-WebRequest $rel.zipball_url -OutFile "$tmp.zip" -UseBasicParsing
-            Expand-Archive "$tmp.zip" -DestinationPath $tmp -Force
-            $srcRoot = (Get-ChildItem $tmp -Directory | Select-Object -First 1).FullName
-            foreach ($sub in $u.Dirs) {
-                $s = Join-Path $srcRoot $sub
-                $t = Join-Path $ConfigHome ("plugins/$($u.Name)/$sub")
-                if (Test-Path $s) {
-                    if (Test-Path $t) { Remove-Item $t -Recurse -Force }
-                    Copy-Item $s $t -Recurse -Force
+    $Jobs = foreach ($u in $Upstreams) {
+        Start-Job -ArgumentList $u, $ConfigHome -ScriptBlock {
+            param($u, $ConfigHome)
+            try {
+                $rel = Invoke-RestMethod "https://api.github.com/repos/$($u.Repo)/releases/latest" -Headers @{ 'User-Agent' = 'agent-config-install' } -ErrorAction Stop
+                $tmp = Join-Path ([IO.Path]::GetTempPath()) "up-$($u.Name)-$(Get-Random)"
+                New-Item -ItemType Directory -Path $tmp -Force | Out-Null
+                Invoke-WebRequest $rel.zipball_url -OutFile "$tmp.zip" -UseBasicParsing
+                Expand-Archive "$tmp.zip" -DestinationPath $tmp -Force
+                $srcRoot = (Get-ChildItem $tmp -Directory | Select-Object -First 1).FullName
+                foreach ($sub in $u.Dirs) {
+                    $s = Join-Path $srcRoot $sub
+                    $t = Join-Path $ConfigHome ("plugins/$($u.Name)/$sub")
+                    if (Test-Path $s) {
+                        if (Test-Path $t) { Remove-Item $t -Recurse -Force }
+                        Copy-Item $s $t -Recurse -Force
+                    }
                 }
+                Remove-Item "$tmp.zip", $tmp -Recurse -Force -ErrorAction SilentlyContinue
+                "[✓] $($u.Name) synced to latest ($($rel.tag_name))"
+            } catch {
+                "[–] $($u.Name) upstream check skipped (offline/rate-limit)"
             }
-            Remove-Item "$tmp.zip", $tmp -Recurse -Force -ErrorAction SilentlyContinue
-            Write-Host "[✓] $($u.Name) synced to latest ($($rel.tag_name))" -ForegroundColor Green
-        } catch {
-            Write-Host "[–] $($u.Name) upstream check skipped (offline/rate-limit)" -ForegroundColor DarkGray
         }
     }
+    $Jobs | Wait-Job | Receive-Job | ForEach-Object {
+        $c = if ($_ -like '[✓]*') { 'Green' } else { 'DarkGray' }
+        Write-Host $_ -ForegroundColor $c
+    }
+    $Jobs | Remove-Job -Force
 
     # mcp_config.json contains credential placeholders -> only install when missing (or -Force)
     $TargetMcp = Join-Path $ConfigHome 'mcp_config.json'
