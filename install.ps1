@@ -110,7 +110,7 @@ if ($Antigravity) {
                 Remove-Item "$tmp.zip", $tmp -Recurse -Force -ErrorAction SilentlyContinue
                 "[✓] $($u.Name) synced to latest ($($rel.tag_name))"
             } catch {
-                "[–] $($u.Name) upstream check skipped (offline/rate-limit)"
+                "[-] $($u.Name) upstream check skipped (offline/rate-limit)"
             }
         }
     }
