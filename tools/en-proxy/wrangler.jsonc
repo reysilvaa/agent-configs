@@ -1,5 +1,14 @@
 {
   "name": "en-proxy",
   "main": "worker.js",
-  "compatibility_date": "2026-01-01"
+  "compatibility_date": "2026-01-01",
+  "observability": {
+    "enabled": true
+  },
+  "kv_namespaces": [
+    {
+      "binding": "KV",
+      "id": "8f3345b2f1cc447a99ad054163d1cc31"
+    }
+  ]
 }
