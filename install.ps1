@@ -10,7 +10,17 @@ param (
 )
 
 $ErrorActionPreference = 'Stop'
-$ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
+$RemoteTmp = $null
+if ($MyInvocation.MyCommand.Path) {
+    $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
+} else {
+    $RemoteTmp = Join-Path ([IO.Path]::GetTempPath()) "agent-configs-$(Get-Random)"
+    New-Item -ItemType Directory -Path $RemoteTmp -Force | Out-Null
+    Write-Host '[>] Downloading agent-configs from GitHub...' -ForegroundColor Cyan
+    Invoke-WebRequest 'https://github.com/reysilvaa/agent-configs/archive/refs/heads/main.zip' -OutFile "$RemoteTmp.zip" -UseBasicParsing
+    Expand-Archive "$RemoteTmp.zip" -DestinationPath $RemoteTmp -Force
+    $ScriptDir = (Get-ChildItem $RemoteTmp -Directory | Select-Object -First 1).FullName
+}
 $Timestamp = Get-Date -Format 'yyyyMMdd-HHmmss'
 
 function Get-UserHome {
@@ -68,11 +78,12 @@ if ($Antigravity) {
         }
     }
 
-    # Fetch latest upstream plugins (ponytail, lean-ctx, modern-web-guidance)
+    # Fetch latest upstream plugins (ponytail, lean-ctx, modern-web-guidance, agy-fast)
     $Upstreams = @(
         @{ Name = 'ponytail'; Repo = 'DietrichGebert/ponytail'; Dirs = @('skills', 'rules') },
         @{ Name = 'lean-ctx'; Repo = 'yvgude/lean-ctx'; Dirs = @('hooks') },
-        @{ Name = 'modern-web-guidance-plugin'; Repo = 'GoogleChrome/modern-web-guidance'; Dirs = @('skills') }
+        @{ Name = 'modern-web-guidance-plugin'; Repo = 'GoogleChrome/modern-web-guidance'; Dirs = @('skills') },
+        @{ Name = 'agy-fast'; Repo = 'INK-Q/agy-fast'; Dirs = @('rules', 'skills') }
     )
     foreach ($u in $Upstreams) {
         try {
