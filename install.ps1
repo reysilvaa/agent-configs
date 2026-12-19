@@ -3,9 +3,9 @@
 # Path mengikuti konvensi yang sama dengan install.sh (HOME/XDG/HOME-aware).
 [CmdletBinding()]
 param (
-    [switch]$Antigravity = $true,
-    [switch]$OpenCode = $true,
-    [switch]$Freebuff = $true,
+    [bool]$Antigravity = $true,
+    [bool]$OpenCode = $true,
+    [bool]$Freebuff = $true,
     [switch]$Force
 )
 
@@ -21,25 +21,25 @@ function Get-UserHome {
     throw 'Cannot resolve user home directory — set HOME or USERPROFILE'
 }
 
-$Home = Get-UserHome
+$UserHome = Get-UserHome
 # Windows: env:OS == "Windows_NT" (PS 5.1 & Core). macOS/Linux (pwsh): pakai $IsWindows.
 $IsWindowsLike = $false
 if ($env:OS -like 'Windows*') { $IsWindowsLike = $true }
 elseif ($IsWindows) { $IsWindowsLike = $true }
 
 # Mirror install.sh path resolution
-$GeminiHome = if ($env:GEMINI_HOME) { $env:GEMINI_HOME } else { Join-Path $Home '.gemini' }
+$GeminiHome = if ($env:GEMINI_HOME) { $env:GEMINI_HOME } else { Join-Path $UserHome '.gemini' }
 $ConfigHome = Join-Path $GeminiHome 'config'
-$OcBase = if ($env:XDG_CONFIG_HOME) { $env:XDG_CONFIG_HOME } else { Join-Path $Home '.config' }
+$OcBase = if ($env:XDG_CONFIG_HOME) { $env:XDG_CONFIG_HOME } else { Join-Path $UserHome '.config' }
 $OcHome = Join-Path $OcBase 'opencode'
 $OcPlugins = Join-Path $OcHome 'plugins'
-$FbHome = Join-Path $Home '.freebuff'
-$AgentsMcp = Join-Path $Home '.agents/mcp.json'
-$WrapperDest = if ($env:LEAN_CTX_INSTALL_DIR) { $env:LEAN_CTX_INSTALL_DIR } else { Join-Path $Home '.local/bin' }
+$FbHome = Join-Path $UserHome '.freebuff'
+$AgentsMcp = Join-Path $UserHome '.agents/mcp.json'
+$WrapperDest = if ($env:LEAN_CTX_INSTALL_DIR) { $env:LEAN_CTX_INSTALL_DIR } else { Join-Path $UserHome '.local/bin' }
 
 Write-Host '==================================================' -ForegroundColor Cyan
 Write-Host '   Unified AI Agent Configuration Installer       ' -ForegroundColor Cyan
-Write-Host "   Home: $Home" -ForegroundColor Cyan
+Write-Host "   Home: $UserHome" -ForegroundColor Cyan
 Write-Host '   (Antigravity + OpenCode + Freebuff)            ' -ForegroundColor Cyan
 Write-Host '==================================================' -ForegroundColor Cyan
 
@@ -65,6 +65,35 @@ if ($Antigravity) {
             New-Item -ItemType Directory -Path $Dst -Force | Out-Null
             Copy-Item -Path ($Src + '/*') -Destination $Dst -Recurse -Force
             Write-Host "[✓] Antigravity config/$d installed" -ForegroundColor Green
+        }
+    }
+
+    # Fetch latest upstream plugins (ponytail, lean-ctx, modern-web-guidance)
+    $Upstreams = @(
+        @{ Name = 'ponytail'; Repo = 'DietrichGebert/ponytail'; Dirs = @('skills', 'rules') },
+        @{ Name = 'lean-ctx'; Repo = 'yvgude/lean-ctx'; Dirs = @('hooks') },
+        @{ Name = 'modern-web-guidance-plugin'; Repo = 'GoogleChrome/modern-web-guidance'; Dirs = @('skills') }
+    )
+    foreach ($u in $Upstreams) {
+        try {
+            $rel = Invoke-RestMethod "https://api.github.com/repos/$($u.Repo)/releases/latest" -Headers @{ 'User-Agent' = 'agent-config-install' } -ErrorAction Stop
+            $tmp = Join-Path ([IO.Path]::GetTempPath()) "up-$($u.Name)-$(Get-Random)"
+            New-Item -ItemType Directory -Path $tmp -Force | Out-Null
+            Invoke-WebRequest $rel.zipball_url -OutFile "$tmp.zip" -UseBasicParsing
+            Expand-Archive "$tmp.zip" -DestinationPath $tmp -Force
+            $srcRoot = (Get-ChildItem $tmp -Directory | Select-Object -First 1).FullName
+            foreach ($sub in $u.Dirs) {
+                $s = Join-Path $srcRoot $sub
+                $t = Join-Path $ConfigHome ("plugins/$($u.Name)/$sub")
+                if (Test-Path $s) {
+                    if (Test-Path $t) { Remove-Item $t -Recurse -Force }
+                    Copy-Item $s $t -Recurse -Force
+                }
+            }
+            Remove-Item "$tmp.zip", $tmp -Recurse -Force -ErrorAction SilentlyContinue
+            Write-Host "[✓] $($u.Name) synced to latest ($($rel.tag_name))" -ForegroundColor Green
+        } catch {
+            Write-Host "[–] $($u.Name) upstream check skipped (offline/rate-limit)" -ForegroundColor DarkGray
         }
     }
 
