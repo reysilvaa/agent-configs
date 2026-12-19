@@ -78,6 +78,8 @@ chmod +x install.sh
 ./install.sh
 ```
 
+> **Auto-Sync Upstream**: Saat dijalankan, `install.ps1` dan `install.sh` otomatis mengambil versi `latest` dari GitHub Releases untuk plugin `ponytail` (`DietrichGebert/ponytail`), `lean-ctx` (`yvgude/lean-ctx`), dan `modern-web-guidance-plugin` (`GoogleChrome/modern-web-guidance`) dengan fallback aman jika offline.
+
 ---
 
 ## Credentials Setup
